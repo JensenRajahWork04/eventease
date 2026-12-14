@@ -1,0 +1,316 @@
+﻿@model IEnumerable<EventEase.Models.Booking>
+
+@{
+    ViewData["Title"] = "Booking Ledger";
+    var hasSearch = !string.IsNullOrEmpty(Context.Request.Query["searchString"].ToString());
+    var hasType = !string.IsNullOrEmpty(Context.Request.Query["eventTypeId"].ToString());
+    var hasStatus = !string.IsNullOrEmpty(Context.Request.Query["status"].ToString());
+    var hasFrom = !string.IsNullOrEmpty(Context.Request.Query["dateFrom"].ToString());
+    var hasTo = !string.IsNullOrEmpty(Context.Request.Query["dateTo"].ToString());
+    var hasAny = hasSearch || hasType || hasStatus || hasFrom || hasTo;
+}
+
+<div class="ee-container">
+
+    <!-- PAGE HEADER -->
+    <div class="ee-page-header">
+        <h1 class="ee-page-title">
+            <span class="ee-page-title-icon">📋</span>
+            Booking Ledger
+        </h1>
+        <a asp-action="Create" class="btn btn-primary">+ New Booking</a>
+    </div>
+
+    <!-- FILTER BAR -->
+    <form method="get" asp-action="Index" style="margin-bottom:28px;">
+
+        <!-- Row 1: Search + dropdowns + button -->
+        <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;
+            background:var(--ee-bg-surface);border:1px solid var(--ee-border);
+            border-radius:var(--ee-r-lg) var(--ee-r-lg) 0 0;padding:12px 16px;
+            border-bottom:1px solid var(--ee-border);">
+
+            <!-- Search -->
+            <div style="display:flex;align-items:center;gap:10px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     style="color:var(--ee-text-muted);flex-shrink:0;">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" name="searchString"
+                       value="@Context.Request.Query["searchString"]"
+                       placeholder="Search by ID, event, or customer…"
+                       style="background:none;border:none;outline:none;color:var(--ee-text-primary);
+                font-family:var(--font-body);font-size:0.9rem;width:100%;" />
+            </div>
+
+            <!-- EventType filter -->
+            <select name="eventTypeId"
+                    style="background:var(--ee-bg-elevated);border:1px solid var(--ee-border);
+                border-radius:var(--ee-r-md);color:var(--ee-text-secondary);
+                font-family:var(--font-display);font-size:0.78rem;font-weight:600;
+                letter-spacing:0.04em;padding:7px 12px;cursor:pointer;">
+                <option value="">All Types</option>
+                @if (ViewBag.EventTypes != null)
+                {
+                    foreach (var type in (SelectList)ViewBag.EventTypes)
+                    {
+                        if (type.Value == Context.Request.Query["eventTypeId"].ToString())
+                        {
+                            <option value="@type.Value" selected>@type.Text</option>
+                        }
+                        else
+                        {
+                            <option value="@type.Value">@type.Text</option>
+                        }
+                    }
+                }
+            </select>
+
+            <!-- Status filter -->
+            <select name="status"
+                    style="background:var(--ee-bg-elevated);border:1px solid var(--ee-border);
+                border-radius:var(--ee-r-md);color:var(--ee-text-secondary);
+                font-family:var(--font-display);font-size:0.78rem;font-weight:600;
+                letter-spacing:0.04em;padding:7px 12px;cursor:pointer;">
+                <option value="">All Statuses</option>
+                <option value="Confirmed"
+                        selected="@(Context.Request.Query["status"] == "Confirmed")">Confirmed</option>
+                <option value="Pending"
+                        selected="@(Context.Request.Query["status"] == "Pending")">Pending</option>
+                <option value="Cancelled"
+                        selected="@(Context.Request.Query["status"] == "Cancelled")">Cancelled</option>
+            </select>
+
+            <!-- Search button -->
+            <button type="submit"
+                    style="padding:8px 20px;background:var(--ee-accent);border:none;
+                border-radius:var(--ee-r-md);color:var(--ee-bg-void);
+                font-family:var(--font-display);font-size:0.78rem;font-weight:800;
+                letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">
+                Search
+            </button>
+        </div>
+
+        <!-- Row 2: Date range filter -->
+        <div style="display:flex;align-items:center;gap:12px;
+            background:var(--ee-bg-surface);border:1px solid var(--ee-border);
+            border-top:none;border-radius:0 0 var(--ee-r-lg) var(--ee-r-lg);
+            padding:10px 16px;">
+            <span style="font-family:var(--font-display);font-size:0.72rem;font-weight:700;
+                letter-spacing:0.06em;text-transform:uppercase;color:var(--ee-text-muted);
+                flex-shrink:0;">
+                📅 Booking Date
+            </span>
+            <div style="display:flex;align-items:center;gap:8px;flex:1;">
+                <input type="date" name="dateFrom"
+                       value="@Context.Request.Query["dateFrom"]"
+                       style="background:var(--ee-bg-elevated);border:1px solid var(--ee-border);
+                border-radius:var(--ee-r-md);color:var(--ee-text-primary);
+                font-family:var(--font-body);font-size:0.82rem;padding:6px 10px;
+                cursor:pointer;" />
+                <span style="color:var(--ee-text-muted);font-size:0.78rem;font-family:var(--font-display);
+                font-weight:600;">to</span>
+                <input type="date" name="dateTo"
+                       value="@Context.Request.Query["dateTo"]"
+                       style="background:var(--ee-bg-elevated);border:1px solid var(--ee-border);
+                border-radius:var(--ee-r-md);color:var(--ee-text-primary);
+                font-family:var(--font-body);font-size:0.82rem;padding:6px 10px;
+                cursor:pointer;" />
+            </div>
+            @if (hasFrom || hasTo)
+            {
+                <span style="font-size:0.72rem;color:var(--ee-accent);font-family:var(--font-display);
+                    font-weight:600;">
+                    Filtering by date range
+                </span>
+            }
+        </div>
+
+        @if (hasAny)
+        {
+            <div style="margin-top:8px;">
+                <a asp-action="Index"
+                   style="font-size:0.78rem;color:var(--ee-text-muted);font-family:var(--font-display);
+                    font-weight:600;letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;">
+                    ✕ Clear all filters
+                </a>
+            </div>
+        }
+    </form>
+
+    <!-- LEDGER TABLE -->
+    @if (!Model.Any())
+    {
+        <div class="ee-card" style="padding:48px;text-align:center;">
+            <p style="font-size:2rem;margin-bottom:12px;">📋</p>
+            <h3 style="color:var(--ee-text-primary);">No bookings found</h3>
+            <p>@(hasAny ? "Try adjusting your filters." : "Create your first booking to get started.")</p>
+            @if (!hasAny)
+            {
+                <a asp-action="Create" class="btn btn-primary">+ New Booking</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="ee-ledger-wrap">
+            <div class="ee-table-wrap">
+                <table class="ee-table">
+                    <thead>
+                        <tr>
+                            <th style="width:60px;">REF</th>
+                            <th>Event</th>
+                            <th>Customer</th>
+                            <th>Venue</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th style="text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var booking in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="ee-booking-id">#@booking.BookingId</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:10px;">
+                                        <div style="width:42px;height:42px;border-radius:8px;overflow:hidden;
+                                            background:var(--ee-bg-elevated);flex-shrink:0;
+                                            border:1px solid var(--ee-border);">
+                                            @if (!string.IsNullOrEmpty(booking.Event?.ImageUrl))
+                                            {
+                                                <img src="@booking.Event.ImageUrl" alt="@booking.Event?.Name"
+                                                     style="width:100%;height:100%;object-fit:cover;"
+                                                     onerror="this.style.display='none'" />
+                                            }
+                                            else
+                                            {
+                                                <div style="width:100%;height:100%;display:flex;align-items:center;
+                                                    justify-content:center;font-size:1.1rem;">
+                                                    🗓
+                                                </div>
+                                            }
+                                        </div>
+                                        <div>
+                                            <div style="color:var(--ee-text-primary);font-weight:500;font-size:0.875rem;">
+                                                @booking.Event?.Name
+                                            </div>
+                                            @if (booking.Event?.EventType != null)
+                                            {
+                                                <span style="font-size:0.65rem;font-family:var(--font-display);
+                                                    font-weight:700;letter-spacing:0.05em;
+                                                    text-transform:uppercase;color:var(--ee-cobalt);">
+                                                    @booking.Event.EventType.Name
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-weight:500;font-size:0.875rem;">@booking.CustomerName</div>
+                                    <div class="ee-td-muted">@booking.CustomerEmail</div>
+                                </td>
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <div style="width:34px;height:34px;border-radius:6px;overflow:hidden;
+                                            background:var(--ee-bg-elevated);flex-shrink:0;
+                                            border:1px solid var(--ee-border);">
+                                            @if (!string.IsNullOrEmpty(booking.Venue?.ImageUrl))
+                                            {
+                                                <img src="@booking.Venue.ImageUrl" alt="@booking.Venue?.Name"
+                                                     style="width:100%;height:100%;object-fit:cover;"
+                                                     onerror="this.style.display='none'" />
+                                            }
+                                            else
+                                            {
+                                                <div style="width:100%;height:100%;display:flex;align-items:center;
+                                                    justify-content:center;font-size:0.9rem;">
+                                                    📍
+                                                </div>
+                                            }
+                                        </div>
+                                        <span style="color:var(--ee-text-secondary);font-size:0.875rem;">
+                                            @booking.Venue?.Name
+                                        </span>
+                                    </div>
+                                </td>
+                                <td style="color:var(--ee-text-muted);font-size:0.82rem;white-space:nowrap;">
+                                    @booking.BookingDate.ToString("dd MMM yyyy")
+                                </td>
+                                <td>
+                                    @switch (booking.Status?.ToLower())
+                                    {
+                                        case "confirmed":
+                                            <span class="ee-badge ee-badge-success">Confirmed</span>
+                                            break;
+                                        case "pending":
+                                            <span class="ee-badge ee-badge-warning">Pending</span>
+                                            break;
+                                        case "cancelled":
+                                            <span class="ee-badge ee-badge-danger">Cancelled</span>
+                                            break;
+                                        default:
+                                            <span class="ee-badge ee-badge-info">@booking.Status</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;">
+                                        <a asp-action="Details" asp-route-id="@booking.BookingId"
+                                           title="View booking"
+                                           style="display:inline-flex;align-items:center;justify-content:center;
+                                        width:32px;height:32px;border-radius:8px;
+                                        background:var(--ee-cobalt-dim);
+                                        border:1px solid rgba(74,127,255,0.3);
+                                        color:var(--ee-cobalt);text-decoration:none;
+                                        transition:all 0.2s;font-size:0.9rem;"
+                                           onmouseover="this.style.background='rgba(74,127,255,0.2)'"
+                                           onmouseout="this.style.background='var(--ee-cobalt-dim)'">👁</a>
+                                        <a asp-action="Edit" asp-route-id="@booking.BookingId"
+                                           title="Edit booking"
+                                           style="display:inline-flex;align-items:center;justify-content:center;
+                                        width:32px;height:32px;border-radius:8px;
+                                        background:rgba(255,179,71,0.1);
+                                        border:1px solid rgba(255,179,71,0.3);
+                                        color:var(--ee-warning);text-decoration:none;
+                                        transition:all 0.2s;font-size:0.9rem;"
+                                           onmouseover="this.style.background='rgba(255,179,71,0.2)'"
+                                           onmouseout="this.style.background='rgba(255,179,71,0.1)'">✏️</a>
+                                        <a asp-action="Delete" asp-route-id="@booking.BookingId"
+                                           title="Cancel booking"
+                                           style="display:inline-flex;align-items:center;justify-content:center;
+                                        width:32px;height:32px;border-radius:8px;
+                                        background:rgba(255,92,108,0.1);
+                                        border:1px solid rgba(255,92,108,0.3);
+                                        color:var(--ee-danger);text-decoration:none;
+                                        transition:all 0.2s;font-size:0.9rem;"
+                                           onmouseover="this.style.background='rgba(255,92,108,0.2)'"
+                                           onmouseout="this.style.background='rgba(255,92,108,0.1)'">🗑</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="margin-top:12px;padding:0 4px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.78rem;color:var(--ee-text-muted);">
+                Showing <strong style="color:var(--ee-text-secondary);">@Model.Count()</strong> booking(s)
+            </span>
+            <span style="font-size:0.78rem;color:var(--ee-text-muted);">
+                Confirmed: <strong style="color:var(--ee-accent);">@Model.Count(b => b.Status == "Confirmed")</strong>
+                &nbsp;·&nbsp;
+                Pending: <strong style="color:var(--ee-warning);">@Model.Count(b => b.Status == "Pending")</strong>
+                &nbsp;·&nbsp;
+                Cancelled: <strong style="color:var(--ee-danger);">@Model.Count(b => b.Status == "Cancelled")</strong>
+            </span>
+        </div>
+    }
+
+</div>

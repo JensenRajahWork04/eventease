@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="ee-container">
+
+    <!-- HERO -->
+    <div class="ee-hero ee-animate">
+        <h1 class="ee-hero-title">EventEase Command Center</h1>
+        <p class="ee-hero-sub">
+            Streamlining management for Durban's premier event management company.
+            Monitor availability, prevent double-bookings, and manage venue logistics from one place.
+        </p>
+    </div>
+
+    <!-- FEATURE CARDS -->
+    <div class="ee-feature-grid">
+
+        <div class="ee-feature-card ee-animate ee-animate-delay-1">
+            <div style="font-size:1.6rem; margin-bottom:4px;">📍</div>
+            <h3>Venues</h3>
+            <p>Manage locations, capacities, and venue images.</p>
+            <a asp-controller="Venues" asp-action="Index" class="btn btn-sm" style="background:transparent;border:1px solid rgba(0,212,170,0.3);color:var(--ee-accent);">
+                Open Venues
+            </a>
+        </div>
+
+        <div class="ee-feature-card ee-animate ee-animate-delay-2">
+            <div style="font-size:1.6rem; margin-bottom:4px;">🗓</div>
+            <h3>Events</h3>
+            <p>Create and organize event details prior to booking.</p>
+            <a asp-controller="Events" asp-action="Index" class="btn btn-sm" style="background:transparent;border:1px solid rgba(74,127,255,0.3);color:var(--ee-cobalt);">
+                Open Events
+            </a>
+        </div>
+
+        <div class="ee-feature-card ee-animate ee-animate-delay-3" style="border-color:var(--ee-border-accent);box-shadow:0 0 24px rgba(0,212,170,0.06);">
+            <div style="font-size:1.6rem; margin-bottom:4px;">📋</div>
+            <h3>Manage Bookings</h3>
+            <p>Execute live bookings and prevent conflicts.</p>
+            <a asp-controller="Bookings" asp-action="Index" class="btn btn-primary btn-sm">
+                Go to Bookings
+            </a>
+        </div>
+
+    </div>
+
+</div>

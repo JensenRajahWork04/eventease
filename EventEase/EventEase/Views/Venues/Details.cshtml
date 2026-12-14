@@ -1,0 +1,60 @@
+﻿@model EventEase.Models.Venue
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="ee-container">
+    <div style="max-width:720px;margin:0 auto;">
+
+        <a asp-action="Index" style="display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--ee-text-muted);margin-bottom:24px;font-family:var(--font-display);font-weight:600;letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;">
+            ← Back to Venues
+        </a>
+
+        <div class="ee-card">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <div style="height:280px;overflow:hidden;">
+                    <img src="@Model.ImageUrl" alt="@Model.Name"
+                         style="width:100%;height:100%;object-fit:cover;display:block;" />
+                </div>
+            }
+
+            <div class="ee-card-body" style="padding:28px 32px;">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:16px;flex-wrap:wrap;">
+                    <div>
+                        <h1 style="font-size:1.6rem;margin-bottom:6px;">@Model.Name</h1>
+                        <p style="margin:0;font-size:0.9rem;">@Model.Description</p>
+                    </div>
+                    @if (Model.IsAvailable)
+                    {
+                        <span class="ee-avail ee-avail-yes" style="flex-shrink:0;align-self:flex-start;">Available</span>
+                    }
+                    else
+                    {
+                        <span class="ee-avail ee-avail-no" style="flex-shrink:0;align-self:flex-start;">Unavailable</span>
+                    }
+                </div>
+
+                <hr class="divider-ee" />
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                    <div>
+                        <div style="font-family:var(--font-display);font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--ee-text-muted);margin-bottom:4px;">Location</div>
+                        <div style="color:var(--ee-cobalt);font-size:0.9rem;">📍 @Model.Location</div>
+                    </div>
+                    <div>
+                        <div style="font-family:var(--font-display);font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--ee-text-muted);margin-bottom:4px;">Capacity</div>
+                        <div style="color:var(--ee-text-primary);font-size:0.9rem;">@Model.Capacity.ToString("N0") guests</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--ee-border);">
+                    <a asp-action="Edit" asp-route-id="@Model.VenueId" class="btn btn-primary">Edit Venue</a>
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

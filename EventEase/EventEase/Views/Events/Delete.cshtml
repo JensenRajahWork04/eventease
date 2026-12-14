@@ -1,0 +1,36 @@
+﻿@model EventEase.Models.Event
+
+@{
+    ViewData["Title"] = "Delete Event";
+}
+
+<div class="ee-container">
+    <div style="max-width:520px;margin:0 auto;">
+
+        <div class="ee-card" style="border-color:rgba(255,92,108,0.25);">
+            <div style="padding:24px 28px;border-bottom:1px solid var(--ee-border);background:rgba(255,92,108,0.05);">
+                <h2 style="margin:0;font-size:1.2rem;color:var(--ee-danger);">⚠ Delete Event</h2>
+            </div>
+            <div class="ee-card-body" style="padding:24px 28px;">
+                <p style="color:var(--ee-text-secondary);margin-bottom:20px;">
+                    Are you sure you want to permanently delete this event? Any associated bookings may be affected.
+                </p>
+
+                <div style="background:var(--ee-bg-elevated);border-radius:var(--ee-r-md);padding:16px 20px;margin-bottom:24px;">
+                    <div style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:6px;">@Model.Name</div>
+                    <div style="font-size:0.82rem;color:var(--ee-cobalt);">Starts: @Model.StartDate.ToString("MMM dd, yyyy HH:mm")</div>
+                    <div style="font-size:0.82rem;color:var(--ee-text-muted);">Ends: &nbsp; @Model.EndDate.ToString("MMM dd, yyyy HH:mm")</div>
+                </div>
+
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="EventId" />
+                    <div style="display:flex;gap:12px;">
+                        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>

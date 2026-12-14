@@ -1,0 +1,134 @@
+﻿@model EventEase.Models.Event
+
+@{
+    ViewData["Title"] = "Edit Event";
+}
+
+<div class="ee-container">
+    <div class="ee-edit-page">
+
+        <div class="ee-edit-header">
+            <h1>Edit</h1>
+            <h2>Event</h2>
+            <hr class="ee-edit-divider" />
+        </div>
+
+        <div class="ee-form-panel">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+                <input type="hidden" asp-for="EventId" />
+                <input type="hidden" asp-for="ImageUrl" />
+
+                <div class="form-group">
+                    <label asp-for="Name">Event Name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="field-validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Description</label>
+                    <input asp-for="Description" class="form-control" />
+                    <span asp-validation-for="Description" class="field-validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EventTypeId">Event Type</label>
+                    <select asp-for="EventTypeId" asp-items="ViewBag.EventTypeId" class="form-control">
+                        <option value="">— Select an event type —</option>
+                    </select>
+                    <span asp-validation-for="EventTypeId" class="field-validation-error"></span>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                    <div class="form-group">
+                        <label asp-for="StartDate">Start Date</label>
+                        <input asp-for="StartDate" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="StartDate" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="EndDate">End Date</label>
+                        <input asp-for="EndDate" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="EndDate" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Event Image</label>
+
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <div style="margin-bottom:12px;">
+                            <p style="font-size:0.78rem;color:var(--ee-text-muted);margin-bottom:6px;">Current image:</p>
+                            <img src="@Model.ImageUrl" alt="Current event image"
+                                 style="max-height:140px;border-radius:var(--ee-r-md);object-fit:cover;" />
+                        </div>
+                    }
+
+                    <div style="border:1px dashed var(--ee-border-accent);border-radius:var(--ee-r-md);
+                        padding:20px;text-align:center;background:var(--ee-bg-elevated);">
+                        <input type="file" name="imageFile" id="imageFile"
+                               accept="image/jpeg,image/png,image/webp,image/gif"
+                               style="display:none;" onchange="previewImage(this)" />
+                        <label for="imageFile" style="cursor:pointer;display:flex;flex-direction:column;
+                            align-items:center;gap:8px;">
+                            <span style="font-size:2rem;">🖼</span>
+                            <span style="font-family:var(--font-display);font-size:0.82rem;font-weight:700;
+                                color:var(--ee-accent);letter-spacing:0.04em;text-transform:uppercase;">
+                                Upload a new image
+                            </span>
+                            <span style="font-size:0.75rem;color:var(--ee-text-muted);">
+                                Leave empty to keep existing · JPG, PNG, WEBP or GIF · Max 5MB
+                            </span>
+                        </label>
+                        <img id="imagePreview" src="#" alt="Preview"
+                             style="display:none;max-height:160px;margin-top:12px;
+                        border-radius:var(--ee-r-md);object-fit:cover;" />
+                    </div>
+
+                    @* Image validation error — shows when file is too large or wrong type *@
+                    @if (ViewData.ModelState["imageFile"]?.Errors.Count > 0)
+                    {
+                        <div style="margin-top:8px;padding:10px 14px;
+                            background:rgba(255,92,108,0.1);
+                            border:1px solid rgba(255,92,108,0.3);
+                            border-radius:var(--ee-r-md);
+                            display:flex;align-items:center;gap:8px;">
+                            <span style="font-size:1rem;">⚠️</span>
+                            <span style="color:var(--ee-danger);font-size:0.82rem;
+                                font-family:var(--font-display);font-weight:600;">
+                                @ViewData.ModelState["imageFile"]!.Errors[0].ErrorMessage
+                            </span>
+                        </div>
+                    }
+                </div>
+
+                <div style="display:flex;gap:12px;margin-top:28px;padding-top:20px;
+                    border-top:1px solid var(--ee-border);">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function previewImage(input) {
+        const preview = document.getElementById('imagePreview');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,208 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - EventEase</title>
+
+    <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/EventEase.styles.css" asp-append-version="true" />
+    <!-- SweetAlert2 — premium toast notifications -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+</head>
+<body>
+
+    <!-- ── NAV ───────────────────────────────────────── -->
+    <header class="ee-header">
+        <nav class="ee-nav container-fluid">
+
+            <!-- Brand wordmark -->
+            <a class="ee-brand" asp-controller="Home" asp-action="Index">
+                <span class="ee-brand-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="2" width="10" height="10" rx="2" fill="currentColor" opacity="0.9" />
+                        <rect x="16" y="2" width="10" height="10" rx="2" fill="currentColor" opacity="0.5" />
+                        <rect x="2" y="16" width="10" height="10" rx="2" fill="currentColor" opacity="0.5" />
+                        <rect x="16" y="16" width="10" height="10" rx="2" fill="currentColor" opacity="0.2" />
+                    </svg>
+                </span>
+                <span class="ee-brand-text">Event<em>Ease</em></span>
+            </a>
+
+            <!-- Mobile toggle -->
+            <button class="ee-nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+
+            <!-- Links -->
+            <ul class="ee-nav-links" id="navLinks">
+                <li>
+                    <a class="ee-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                       asp-controller="Home" asp-action="Index">
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a class="ee-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Venues" ? "active" : "")"
+                       asp-controller="Venues" asp-action="Index">
+                        Venues
+                    </a>
+                </li>
+                <li>
+                    <a class="ee-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Events" ? "active" : "")"
+                       asp-controller="Events" asp-action="Index">
+                        Events
+                    </a>
+                </li>
+                <li>
+                    <a class="ee-nav-link ee-nav-link--cta @(ViewContext.RouteData.Values["controller"]?.ToString() == "Bookings" ? "active" : "")"
+                       asp-controller="Bookings" asp-action="Index">
+                        Manage Bookings
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- ── MAIN ──────────────────────────────────────── -->
+    <main class="ee-main">
+        @RenderBody()
+    </main>
+
+    <!-- ── FOOTER ─────────────────────────────────────── -->
+    <footer class="ee-footer">
+        <div class="ee-footer-inner container-fluid">
+            <span class="ee-footer-copy">
+                &copy; @DateTime.Now.Year &mdash; EventEase
+            </span>
+            <a asp-controller="Home" asp-action="Privacy" class="ee-footer-link">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // Mobile nav toggle
+        const toggle = document.getElementById('navToggle');
+        const links  = document.getElementById('navLinks');
+        toggle?.addEventListener('click', () => {
+        const open = links.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open);
+        });
+
+        // Active nav highlight — also handles sub-paths
+        document.querySelectorAll('.ee-nav-link').forEach(link => {
+        if (link.href === window.location.href) link.classList.add('active');
+        });
+    </script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @* TempData toast notifications — fires after any redirect (booking confirmed, deleted, etc.) *@
+    @{
+        var _successMsg = TempData["SuccessMessage"]?.ToString();
+        var _errorMsg = TempData["ErrorMessage"]?.ToString();
+    }
+
+    @if (!string.IsNullOrEmpty(_successMsg))
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+            // Soft three-note chime via Web Audio API — no WAV file needed
+            try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            [523, 659, 784].forEach(function(freq, i) {
+            const osc  = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
+            osc.start(ctx.currentTime + i * 0.12);
+            osc.stop(ctx.currentTime  + i * 0.12 + 0.3);
+            });
+            } catch(e) { /* audio not supported — fail silently */ }
+
+            Swal.fire({
+            icon: "success",
+            title: "Done!",
+            text: @Json.Serialize(_successMsg),
+            toast: true,
+            position: "bottom-end",
+            showConfirmButton: false,
+            timer: 3500,
+            timerProgressBar: true,
+            background: "#131627",
+            color: "#f0f2ff",
+            iconColor: "#00d4aa",
+            customClass: {
+            popup: "ee-swal-popup",
+            timerProgressBar: "ee-swal-progress"
+            }
+            });
+            });
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(_errorMsg))
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+            Swal.fire({
+            icon: "error",
+            title: "Something went wrong",
+            text: @Json.Serialize(_errorMsg),
+            toast: true,
+            position: "bottom-end",
+            showConfirmButton: false,
+            timer: 4500,
+            timerProgressBar: true,
+            background: "#131627",
+            color: "#f0f2ff",
+            iconColor: "#ff5c6c",
+            customClass: {
+            popup: "ee-swal-popup",
+            timerProgressBar: "ee-swal-progress-error"
+            }
+            });
+            });
+        </script>
+    }
+
+    <!-- Page exit animation — fires before any navigation -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("a[href]").forEach(function (link) {
+        // Skip external links, anchors, and javascript: links
+        const href = link.getAttribute("href");
+        if (!href || href.startsWith("#") || href.startsWith("http") ||
+        href.startsWith("javascript") || href.startsWith("mailto")) return;
+
+        link.addEventListener("click", function (e) {
+        const main = document.querySelector(".ee-main");
+        if (!main) return;
+        e.preventDefault();
+        const target = link.href;
+        main.classList.add("ee-page-exit");
+        setTimeout(function () {
+        window.location.href = target;
+        }, 180);
+        });
+        });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

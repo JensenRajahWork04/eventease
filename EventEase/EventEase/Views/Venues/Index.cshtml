@@ -1,0 +1,195 @@
+﻿@model IEnumerable<EventEase.Models.Venue>
+
+@{
+    ViewData["Title"] = "Venues";
+}
+
+<div class="ee-container">
+
+    <!-- PAGE HEADER -->
+    <div class="ee-page-header">
+        <h1 class="ee-page-title">
+            <span class="ee-page-title-icon">📍</span>
+            Venue Directory
+        </h1>
+        <a asp-action="Create" class="btn btn-primary">+ Add New Venue</a>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <form method="get" asp-action="Index" style="margin-bottom:28px;">
+        <div style="display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;
+            background:var(--ee-bg-surface);border:1px solid var(--ee-border);
+            border-radius:var(--ee-r-lg);padding:12px 16px;">
+
+            <div style="display:flex;align-items:center;gap:10px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     style="color:var(--ee-text-muted);flex-shrink:0;">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" name="searchString" value="@ViewData["CurrentFilter"]"
+                       placeholder="Search venues by name or location…"
+                       style="background:none;border:none;outline:none;color:var(--ee-text-primary);
+                font-family:var(--font-body);font-size:0.9rem;width:100%;" />
+            </div>
+
+            <!-- Availability filter -->
+            <select name="availability"
+                    style="background:var(--ee-bg-elevated);border:1px solid var(--ee-border);
+                border-radius:var(--ee-r-md);color:var(--ee-text-secondary);
+                font-family:var(--font-display);font-size:0.78rem;font-weight:600;
+                letter-spacing:0.04em;padding:7px 12px;cursor:pointer;">
+                <option value="">All Venues</option>
+                <option value="available"
+                        selected="@(Context.Request.Query["availability"] == "available")">
+                    Available Only
+                </option>
+                <option value="unavailable"
+                        selected="@(Context.Request.Query["availability"] == "unavailable")">
+                    Unavailable Only
+                </option>
+            </select>
+
+            <button type="submit"
+                    style="padding:8px 20px;background:var(--ee-accent);border:none;
+                border-radius:var(--ee-r-md);color:var(--ee-bg-void);
+                font-family:var(--font-display);font-size:0.78rem;font-weight:800;
+                letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">
+                Search
+            </button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()) ||
+             !string.IsNullOrEmpty(Context.Request.Query["availability"].ToString()))
+        {
+            <div style="margin-top:8px;">
+                <a asp-action="Index"
+                   style="font-size:0.78rem;color:var(--ee-text-muted);font-family:var(--font-display);
+                    font-weight:600;letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;">
+                    ✕ Clear filters
+                </a>
+            </div>
+        }
+    </form>
+
+    <!-- VENUE GRID -->
+    @if (!Model.Any())
+    {
+        <div class="ee-card" style="padding:48px;text-align:center;">
+            <p style="font-size:2rem;margin-bottom:12px;">🏟</p>
+            <h3 style="color:var(--ee-text-primary);">No venues found</h3>
+            <p>@(!string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()) ? "Try a different search term." : "Add your first venue to get started.")</p>
+            @if (string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()))
+            {
+                <a asp-action="Create" class="btn btn-primary">+ Add New Venue</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="ee-venue-grid">
+            @foreach (var venue in Model)
+            {
+                <div class="ee-card ee-animate">
+
+                    <!-- Image -->
+                    <div style="position:relative;height:200px;overflow:hidden;background:var(--ee-bg-elevated);">
+                        @if (!string.IsNullOrEmpty(venue.ImageUrl))
+                        {
+                            <img src="@venue.ImageUrl" alt="@venue.Name"
+                                 style="width:100%;height:100%;object-fit:cover;display:block;
+                            transition:transform 0.4s ease;" />
+                        }
+                        else
+                        {
+                            <div style="width:100%;height:100%;display:flex;align-items:center;
+                                justify-content:center;font-size:2.5rem;color:var(--ee-text-muted);">
+                                🏟
+                            </div>
+                        }
+
+                        <!-- Availability badge -->
+                        <div style="position:absolute;top:12px;right:12px;">
+                            @if (venue.IsAvailable)
+                            {
+                                <span class="ee-avail ee-avail-yes">Available</span>
+                            }
+                            else
+                            {
+                                <span class="ee-avail ee-avail-no">Unavailable</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="ee-card-body">
+                        <div class="ee-card-title">@venue.Name</div>
+                        <div class="ee-card-desc">@venue.Description</div>
+                        <div style="display:flex;flex-direction:column;gap:4px;
+                            background:var(--ee-bg-elevated);border-radius:var(--ee-r-md);
+                            padding:10px 12px;margin-top:4px;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span style="font-size:0.65rem;font-family:var(--font-display);font-weight:700;
+                                letter-spacing:0.06em;text-transform:uppercase;
+                                color:var(--ee-text-muted);min-width:60px;">Location</span>
+                                <span style="font-size:0.82rem;color:var(--ee-cobalt);">📍 @venue.Location</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span style="font-size:0.65rem;font-family:var(--font-display);font-weight:700;
+                                letter-spacing:0.06em;text-transform:uppercase;
+                                color:var(--ee-text-muted);min-width:60px;">Capacity</span>
+                                <span style="font-size:0.82rem;color:var(--ee-text-primary);">
+                                    @venue.Capacity.ToString("N0") guests
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="ee-card-actions">
+                        <a asp-action="Edit" asp-route-id="@venue.VenueId"
+                           style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;
+                            border-radius:var(--ee-r-md);background:var(--ee-cobalt-dim);
+                            border:1px solid rgba(74,127,255,0.3);color:var(--ee-cobalt);
+                            font-family:var(--font-display);font-size:0.72rem;font-weight:700;
+                            letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;">
+                            ✏️ Edit
+                        </a>
+                        <a asp-action="Details" asp-route-id="@venue.VenueId"
+                           style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;
+                            border-radius:var(--ee-r-md);background:transparent;
+                            border:1px solid var(--ee-border);color:var(--ee-text-secondary);
+                            font-family:var(--font-display);font-size:0.72rem;font-weight:700;
+                            letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;">
+                            👁 Details
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@venue.VenueId"
+                           style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;
+                            border-radius:var(--ee-r-md);background:rgba(255,92,108,0.08);
+                            border:1px solid rgba(255,92,108,0.3);color:var(--ee-danger);
+                            font-family:var(--font-display);font-size:0.72rem;font-weight:700;
+                            letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;
+                            margin-left:auto;">
+                            🗑 Delete
+                        </a>
+                    </div>
+
+                </div>
+            }
+        </div>
+
+        <!-- Summary -->
+        <div style="margin-top:12px;padding:0 4px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.78rem;color:var(--ee-text-muted);">
+                Showing <strong style="color:var(--ee-text-secondary);">@Model.Count()</strong> venue(s)
+            </span>
+            <span style="font-size:0.78rem;color:var(--ee-text-muted);">
+                Available: <strong style="color:var(--ee-accent);">@Model.Count(v => v.IsAvailable)</strong>
+                &nbsp;·&nbsp;
+                Unavailable: <strong style="color:var(--ee-danger);">@Model.Count(v => !v.IsAvailable)</strong>
+            </span>
+        </div>
+    }
+
+</div>
